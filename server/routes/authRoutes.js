@@ -162,6 +162,33 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Please provide email and password.' });
     }
 
+    const testAdminEmail = process.env.TEST_ADMIN_EMAIL?.trim().toLowerCase();
+    const testAdminPassword = process.env.TEST_ADMIN_PASSWORD;
+    if (
+      process.env.NODE_ENV === 'development' &&
+      testAdminEmail &&
+      testAdminPassword &&
+      email.trim().toLowerCase() === testAdminEmail
+    ) {
+      if (password !== testAdminPassword) {
+        return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+      }
+
+      const testAdmin = {
+        id: 'u-test-admin',
+        name: process.env.TEST_ADMIN_NAME?.trim() || 'Prepify Test Admin',
+        email: testAdminEmail,
+        role: 'Admin',
+        selectedMascot: 'The curious one',
+      };
+      return res.json({
+        success: true,
+        message: 'Signed in as the development test admin.',
+        user: testAdmin,
+        token: 'demo-jwt-token-test-admin',
+      });
+    }
+
     if (getMongoStatus()) {
       const user = await User.findOne({ email });
       if (!user || user.password !== password) {
@@ -170,15 +197,27 @@ router.post('/login', async (req, res) => {
       return res.json({
         success: true,
         message: 'Welcome back to Prepify!',
-        user: { id: user._id, name: user.name, email: user.email, selectedMascot: user.selectedMascot },
+        user: {
+          id: user._id,
+          name: user.name,
+          email: user.email,
+          role: user.role || 'Student',
+          selectedMascot: user.selectedMascot,
+        },
         token: 'demo-jwt-token-' + user._id,
       });
     }
 
-    const user = inMemoryUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
+    const user = inMemoryUsers.find(u => u.email.toLowerCase() === email.trim().toLowerCase());
     if (!user) {
       // Demo ease-of-use for review: allow mock user login
-      const demo = { id: 'u-demo', name: email.split('@')[0], email, selectedMascot: 'The curious one' };
+      const demo = {
+        id: 'u-demo',
+        name: email.split('@')[0],
+        email,
+        role: 'Student',
+        selectedMascot: 'The curious one',
+      };
       return res.json({
         success: true,
         message: 'Signed in as demo student!',
@@ -194,7 +233,13 @@ router.post('/login', async (req, res) => {
     return res.json({
       success: true,
       message: 'Signed in successfully!',
-      user: { id: user._id, name: user.name, email: user.email, selectedMascot: user.selectedMascot },
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role || 'Student',
+        selectedMascot: user.selectedMascot,
+      },
       token: 'demo-jwt-token-' + user._id,
     });
   } catch (error) {

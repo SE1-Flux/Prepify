@@ -59,7 +59,14 @@ JWT_SECRET=prepify_super_secret_jwt_key_2026
 
 # Google OAuth / Gmail SSO
 GOOGLE_CLIENT_ID=your_google_web_client_id.apps.googleusercontent.com
+
+# Optional local development test admin (only works when NODE_ENV=development)
+TEST_ADMIN_NAME=Prepify Test Admin
+TEST_ADMIN_EMAIL=test-admin@prepify.local
+TEST_ADMIN_PASSWORD=admin123
 ```
+
+Set `TEST_ADMIN_PASSWORD` to a password of your choice in `server/.env`. The test admin signs in with the configured email and password and is disabled unless `NODE_ENV=development`. Leave the password empty to disable the test account.
 
 For real Gmail login, create a Google OAuth 2.0 **Web application** client in Google Cloud Console, then:
 1. Add `GOOGLE_CLIENT_ID` to `server/.env`.

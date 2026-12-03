@@ -86,11 +86,7 @@ export default function LoginPage({ onLoginSuccess }) {
       const res = await loginUser({ email, password });
       if (res.success) {
         if (onLoginSuccess) onLoginSuccess(res.user);
-        if (
-          res.user?.role === 'Admin' ||
-          email.toLowerCase().includes('admin') ||
-          email.toLowerCase() === 'priya.patel@prepify.edu'
-        ) {
+        if (res.user?.role === 'Admin') {
           navigate('/admin');
         } else {
           navigate('/');

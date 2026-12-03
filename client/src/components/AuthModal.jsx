@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { X, Sparkles, Loader2, Shield } from 'lucide-react';
+import { X, Sparkles, Loader2 } from 'lucide-react';
 import { loginUser, registerUser } from '../services/api';
 
 export default function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSuccess, message }) {
@@ -26,7 +26,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'login', onAu
         if (res.success) {
           onAuthSuccess(res.user);
           onClose();
-          if (res.user?.role === 'Admin' || email.toLowerCase().includes('admin') || email.toLowerCase() === 'priya.patel@prepify.edu') {
+          if (res.user?.role === 'Admin') {
             navigate('/admin');
           }
         } else {
@@ -184,21 +184,13 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'login', onAu
           </button>
         </form>
 
-        <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
+        <div className="mt-4 pt-3 border-t border-neutral-100 text-center text-xs text-neutral-500">
           <Link
             to="/login"
             onClick={onClose}
             className="font-semibold text-primary-600 hover:underline"
           >
             Full login page (Google SSO)
-          </Link>
-          <Link
-            to="/admin"
-            onClick={onClose}
-            className="inline-flex items-center gap-1 font-semibold text-neutral-700 hover:text-primary-600"
-          >
-            <Shield className="w-3.5 h-3.5" />
-            Admin Panel
           </Link>
         </div>
 
