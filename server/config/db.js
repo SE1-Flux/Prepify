@@ -11,11 +11,13 @@ const getUri = () => process.env.MONGODB_URI || DEFAULT_URI;
 export let client = null;
 let isConnected = false;
 let connectionPromise = null;
+let lastError = null;
 
 export async function connectToMongoDB() {
   const uri = getUri();
   try {
     if (!uri || uri.includes('<db_password>')) {
+      lastError = 'MONGODB_URI contains placeholder <db_password> or is empty.';
       console.warn('[MongoDB Warning] No valid MONGODB_URI found.');
       return null;
     }
@@ -30,10 +32,12 @@ export async function connectToMongoDB() {
     }
     await client.connect();
     isConnected = true;
+    lastError = null;
     return client;
   } catch (err) {
     console.error("[MongoDB Error]", err);
     isConnected = false;
+    lastError = err.message || String(err);
     return null;
   }
 }
@@ -55,6 +59,7 @@ export async function connectDB() {
   const uri = getUri();
   if (!uri || uri.includes('<db_password>')) {
     isConnected = false;
+    lastError = 'MONGODB_URI contains <db_password> placeholder.';
     return false;
   }
 
@@ -76,9 +81,11 @@ export async function connectDB() {
       }
       await connectToMongoDB();
       isConnected = true;
+      lastError = null;
       return true;
     } catch (error) {
       isConnected = false;
+      lastError = error.message || String(error);
       console.warn(`[MongoDB Warning] Could not connect to Atlas: ${error.message}`);
       return false;
     } finally {
@@ -91,6 +98,10 @@ export async function connectDB() {
 
 export function getMongoStatus() {
   return Boolean(isConnected && mongoose.connection.readyState === 1);
+}
+
+export function getMongoError() {
+  return lastError;
 }
 
 export function getDatabase() {

@@ -117,3 +117,115 @@ export async function updatePreferences(data) {
   });
   return await res.json();
 }
+
+// --- Admin Panel API ---
+
+export async function fetchAdminUsers() {
+  const res = await fetch(`${API_BASE}/admin/users`);
+  return await res.json();
+}
+
+export async function createAdminUser(userData) {
+  const res = await fetch(`${API_BASE}/admin/users`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(userData),
+  });
+  return await res.json();
+}
+
+export async function updateAdminUser(id, updates) {
+  const res = await fetch(`${API_BASE}/admin/users/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updates),
+  });
+  return await res.json();
+}
+
+export async function deleteAdminUser(id) {
+  const res = await fetch(`${API_BASE}/admin/users/${id}`, {
+    method: 'DELETE',
+  });
+  return await res.json();
+}
+
+export async function resetAdminUserPassword(id) {
+  const res = await fetch(`${API_BASE}/admin/users/${id}/reset-password`, {
+    method: 'POST',
+  });
+  return await res.json();
+}
+
+export async function fetchAdminAuditLogs() {
+  const res = await fetch(`${API_BASE}/admin/audit-logs`);
+  return await res.json();
+}
+
+export async function logAdminAudit(entry) {
+  const res = await fetch(`${API_BASE}/admin/audit-logs`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(entry),
+  });
+  return await res.json();
+}
+
+export async function fetchAdminRewards() {
+  const res = await fetch(`${API_BASE}/admin/rewards`);
+  return await res.json();
+}
+
+export async function saveAdminRewardRules(rules) {
+  const res = await fetch(`${API_BASE}/admin/rewards/rules`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(rules),
+  });
+  return await res.json();
+}
+
+export async function createAdminBadge(badge) {
+  const res = await fetch(`${API_BASE}/admin/rewards/badges`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(badge),
+  });
+  return await res.json();
+}
+
+export async function updateAdminBadge(id, updates) {
+  const res = await fetch(`${API_BASE}/admin/rewards/badges/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updates),
+  });
+  return await res.json();
+}
+
+export async function createAdminRewardItem(reward) {
+  const res = await fetch(`${API_BASE}/admin/rewards/catalog`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(reward),
+  });
+  return await res.json();
+}
+
+export async function adjustAdminUserXp(payload) {
+  const res = await fetch(`${API_BASE}/admin/rewards/adjust-xp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return await res.json();
+}
+
+export async function revokeAdminUserBadge(payload) {
+  const res = await fetch(`${API_BASE}/admin/rewards/revoke-badge`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return await res.json();
+}

@@ -43,7 +43,11 @@ export default function StudyPreferencesPage({ onFinishOnboarding }) {
       console.warn('Preferences update silent fallback:', err);
     } finally {
       setLoading(false);
-      if (onFinishOnboarding) onFinishOnboarding(userObj);
+      const updatedUser = {
+        ...userObj,
+        onboardingCompleted: true,
+      };
+      if (onFinishOnboarding) onFinishOnboarding(updatedUser);
       navigate('/');
     }
   };

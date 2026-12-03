@@ -41,7 +41,13 @@ export default function LoginPage({ onLoginSuccess }) {
             const result = await googleLogin(response.credential);
             if (result.success) {
               if (onLoginSuccess) onLoginSuccess(result.user);
-              navigate('/');
+              if (result.isNewUser || result.user?.onboardingCompleted === false) {
+                navigate('/onboarding', {
+                  state: { email: result.user.email, name: result.user.name },
+                });
+              } else {
+                navigate('/');
+              }
             } else {
               setError(result.message || 'Google login failed.');
             }
@@ -80,7 +86,15 @@ export default function LoginPage({ onLoginSuccess }) {
       const res = await loginUser({ email, password });
       if (res.success) {
         if (onLoginSuccess) onLoginSuccess(res.user);
-        navigate('/');
+        if (
+          res.user?.role === 'Admin' ||
+          email.toLowerCase().includes('admin') ||
+          email.toLowerCase() === 'priya.patel@prepify.edu'
+        ) {
+          navigate('/admin');
+        } else {
+          navigate('/');
+        }
       } else {
         setError(res.message || 'Invalid email or password.');
       }

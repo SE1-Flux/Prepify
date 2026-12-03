@@ -39,7 +39,10 @@ export default function CreateAccountPage({ onRegisterSuccess }) {
             const result = await googleLogin(response.credential);
             if (result.success) {
               if (onRegisterSuccess) onRegisterSuccess(result.user);
-              navigate('/');
+              // Route to onboarding profile setup
+              navigate('/onboarding', {
+                state: { email: result.user.email, name: result.user.name },
+              });
             } else {
               setError(result.message || 'Google sign-up failed.');
             }
@@ -82,7 +85,8 @@ export default function CreateAccountPage({ onRegisterSuccess }) {
       const res = await registerUser({ name: fullName, email, password });
       if (res.success) {
         if (onRegisterSuccess) onRegisterSuccess(res.user);
-        navigate('/check-email', { state: { email, name: fullName } });
+        // Direct new user to account onboarding setup
+        navigate('/onboarding', { state: { email, name: fullName } });
       } else {
         setError(res.message || 'Failed to create account.');
       }

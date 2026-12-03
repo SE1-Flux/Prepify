@@ -9,6 +9,7 @@ import NewPasswordPage from './pages/NewPasswordPage';
 import PasswordUpdatedPage from './pages/PasswordUpdatedPage';
 import OnboardingProfilePage from './pages/OnboardingProfilePage';
 import StudyPreferencesPage from './pages/StudyPreferencesPage';
+import AdminDashboard from './pages/AdminDashboard';
 import { checkServerHealth, fetchDemoMaterial } from './services/api';
 
 export default function App() {
@@ -91,6 +92,7 @@ export default function App() {
             <LandingPage
               serverHealth={serverHealth}
               currentUser={currentUser}
+              onLoginSuccess={handleLoginSuccess}
               onSignOut={handleSignOut}
               isUploadOpen={isUploadOpen}
               setIsUploadOpen={setIsUploadOpen}
@@ -137,6 +139,17 @@ export default function App() {
         <Route
           path="/onboarding/preferences"
           element={<StudyPreferencesPage onFinishOnboarding={handleLoginSuccess} />}
+        />
+
+        {/* Admin Side Panel */}
+        <Route
+          path="/admin"
+          element={
+            <AdminDashboard
+              currentUser={currentUser}
+              onSignOut={handleSignOut}
+            />
+          }
         />
 
         {/* Fallback */}

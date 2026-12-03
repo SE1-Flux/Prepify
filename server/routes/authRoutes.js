@@ -35,19 +35,23 @@ router.post('/google', async (req, res) => {
     }
 
     let user;
+    let isNewUser = false;
     if (getMongoStatus()) {
       user = await User.findOne({ email: payload.email });
       if (!user) {
+        isNewUser = true;
         user = await User.create({
           name: payload.name || payload.email,
           email: payload.email,
           googleId: payload.sub,
           provider: 'google',
+          onboardingCompleted: false,
         });
       }
     } else {
       user = inMemoryUsers.find(u => u.email.toLowerCase() === payload.email.toLowerCase());
       if (!user) {
+        isNewUser = true;
         user = {
           _id: 'u-' + payload.sub,
           name: payload.name || payload.email,
@@ -55,6 +59,7 @@ router.post('/google', async (req, res) => {
           googleId: payload.sub,
           provider: 'google',
           selectedMascot: 'The curious one',
+          onboardingCompleted: false,
         };
         inMemoryUsers.push(user);
       }
@@ -63,12 +68,14 @@ router.post('/google', async (req, res) => {
     return res.json({
       success: true,
       message: 'Signed in with Google.',
+      isNewUser: isNewUser || !user.onboardingCompleted,
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
         provider: 'google',
         selectedMascot: user.selectedMascot,
+        onboardingCompleted: user.onboardingCompleted || false,
       },
       token: 'google-demo-jwt-token-' + user._id,
     });
@@ -106,11 +113,18 @@ router.post('/register', async (req, res) => {
       if (existing) {
         return res.status(400).json({ success: false, message: 'An account with that email already exists.' });
       }
-      const user = await User.create({ name, email, password, selectedMascot: selectedMascot || 'The go-getter' });
+      const user = await User.create({
+        name,
+        email,
+        password,
+        selectedMascot: selectedMascot || 'The go-getter',
+        onboardingCompleted: false,
+      });
       return res.status(201).json({
         success: true,
         message: 'Account created successfully!',
-        user: { id: user._id, name: user.name, email: user.email, selectedMascot: user.selectedMascot },
+        isNewUser: true,
+        user: { id: user._id, name: user.name, email: user.email, selectedMascot: user.selectedMascot, onboardingCompleted: false },
         token: 'demo-jwt-token-' + user._id,
       });
     }
@@ -123,13 +137,15 @@ router.post('/register', async (req, res) => {
       selectedMascot: selectedMascot || 'The go-getter',
       educationLevel: 'University / college',
       fieldOfStudy: 'General Studies',
+      onboardingCompleted: false,
     };
     inMemoryUsers.push(newUser);
 
     return res.status(201).json({
       success: true,
       message: 'Account created successfully!',
-      user: { id: newUser._id, name: newUser.name, email: newUser.email, selectedMascot: newUser.selectedMascot },
+      isNewUser: true,
+      user: { id: newUser._id, name: newUser.name, email: newUser.email, selectedMascot: newUser.selectedMascot, onboardingCompleted: false },
       token: 'demo-jwt-token-' + newUser._id,
     });
   } catch (error) {
@@ -261,11 +277,12 @@ router.post('/preferences', async (req, res) => {
     const { email, studyPreferences } = req.body;
 
     if (getMongoStatus() && email) {
-      await User.updateOne({ email }, { $set: { studyPreferences } });
+      await User.updateOne({ email }, { $set: { studyPreferences, onboardingCompleted: true } });
     } else if (email) {
       const u = inMemoryUsers.find(user => user.email.toLowerCase() === email.toLowerCase());
       if (u) {
         u.studyPreferences = studyPreferences;
+        u.onboardingCompleted = true;
       }
     }
 

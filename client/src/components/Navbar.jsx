@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Menu, X, BookOpen, Sparkles } from 'lucide-react';
 
-export default function Navbar({ onOpenUpload, currentUser, onSignOut }) {
+export default function Navbar({ onOpenUpload, onOpenAuth, currentUser, onSignOut }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const isGoogleUser = currentUser?.provider === 'google';
@@ -63,6 +63,12 @@ export default function Navbar({ onOpenUpload, currentUser, onSignOut }) {
                   Hi, <span className="text-primary-600 font-bold">{currentUser.name}</span>
                 </span>
               )}
+              <Link
+                to="/admin"
+                className="text-xs font-semibold text-primary-600 hover:text-primary-700 px-2.5 py-1.5 rounded-lg bg-primary-50 transition-colors"
+              >
+                Admin Panel
+              </Link>
               <button
                 onClick={onSignOut}
                 className="text-xs font-semibold text-neutral-600 hover:text-red-600 px-2 py-1 transition-colors cursor-pointer"
@@ -71,13 +77,14 @@ export default function Navbar({ onOpenUpload, currentUser, onSignOut }) {
               </button>
             </div>
           ) : (
-            <Link
-              to="/login"
+            <button
+              type="button"
+              onClick={onOpenAuth}
               className="font-semibold text-[14px] text-neutral-700 hover:text-primary-600 px-3 py-2 transition-colors cursor-pointer"
               data-node-id="1568:3236"
             >
               Log in
-            </Link>
+            </button>
           )}
 
           <button
@@ -148,7 +155,7 @@ export default function Navbar({ onOpenUpload, currentUser, onSignOut }) {
             ) : (
               <button
                 onClick={() => {
-                  navigate('/login');
+                  onOpenAuth?.();
                   setMobileMenuOpen(false);
                 }}
                 className="w-full text-center py-2 text-sm font-semibold text-neutral-700"

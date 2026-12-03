@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { X, Sparkles, Loader2 } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { X, Sparkles, Loader2, Shield } from 'lucide-react';
 import { loginUser, registerUser } from '../services/api';
 
-export default function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSuccess }) {
+export default function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSuccess, message }) {
+  const navigate = useNavigate();
   const [mode, setMode] = useState(initialMode); // 'login' | 'register'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -20,15 +22,18 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'login', onAu
 
     try {
       if (mode === 'login') {
-        const res = await loginUser(email, password);
+        const res = await loginUser({ email, password });
         if (res.success) {
           onAuthSuccess(res.user);
           onClose();
+          if (res.user?.role === 'Admin' || email.toLowerCase().includes('admin') || email.toLowerCase() === 'priya.patel@prepify.edu') {
+            navigate('/admin');
+          }
         } else {
           setError(res.message || 'Login failed');
         }
       } else {
-        const res = await registerUser(name, email, password, selectedMascot);
+        const res = await registerUser({ name, email, password, selectedMascot });
         if (res.success) {
           onAuthSuccess(res.user);
           onClose();
@@ -90,6 +95,12 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'login', onAu
             Create account
           </button>
         </div>
+
+        {message && (
+          <div className="bg-blue-50 text-blue-800 border border-blue-200 text-xs font-medium rounded-xl p-3 mb-4">
+            {message}
+          </div>
+        )}
 
         {error && (
           <div className="bg-red-50 text-red-700 border border-red-200 text-xs font-medium rounded-xl p-3 mb-4">
@@ -172,6 +183,24 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'login', onAu
             <span>{mode === 'login' ? 'Sign in' : 'Start studying'}</span>
           </button>
         </form>
+
+        <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
+          <Link
+            to="/login"
+            onClick={onClose}
+            className="font-semibold text-primary-600 hover:underline"
+          >
+            Full login page (Google SSO)
+          </Link>
+          <Link
+            to="/admin"
+            onClick={onClose}
+            className="inline-flex items-center gap-1 font-semibold text-neutral-700 hover:text-primary-600"
+          >
+            <Shield className="w-3.5 h-3.5" />
+            Admin Panel
+          </Link>
+        </div>
 
       </div>
     </div>

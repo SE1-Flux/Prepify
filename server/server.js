@@ -3,10 +3,11 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { connectDB, getMongoStatus, disconnectFromMongoDB } from './config/db.js';
+import { connectDB, getMongoStatus, getMongoError, disconnectFromMongoDB } from './config/db.js';
 import materialRoutes from './routes/materialRoutes.js';
 import gameRoutes from './routes/gameRoutes.js';
 import authRoutes from './routes/authRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 
 // Resolve directory paths for ES modules
 const __filename = fileURLToPath(import.meta.url);
@@ -43,6 +44,7 @@ app.use(async (req, res, next) => {
 app.use('/api/materials', materialRoutes);
 app.use('/api/game', gameRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -53,6 +55,7 @@ app.get('/api/health', (req, res) => {
     status: 'healthy',
     service: 'Prepify Backend API',
     mongoConnected: mongoOk,
+    mongoError: mongoOk ? null : getMongoError(),
     geminiEnabled: geminiOk,
     debug: {
       hasMongoUri: Boolean(process.env.MONGODB_URI),

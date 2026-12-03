@@ -30,6 +30,45 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: 'The go-getter',
   },
+  onboardingCompleted: {
+    type: Boolean,
+    default: false,
+  },
+  educationLevel: {
+    type: String,
+    default: '',
+  },
+  fieldOfStudy: {
+    type: String,
+    default: '',
+  },
+  role: {
+    type: String,
+    enum: ['Student', 'Guest', 'Admin'],
+    default: 'Student',
+  },
+  status: {
+    type: String,
+    enum: ['Active', 'Pending', 'Suspended'],
+    default: 'Active',
+  },
+  points: {
+    type: Number,
+    default: 0,
+  },
+  streak: {
+    type: Number,
+    default: 0,
+  },
+  lastActive: {
+    type: Date,
+    default: Date.now,
+  },
+  studyPreferences: {
+    mainGoal: { type: String, default: '' },
+    dailyGoal: { type: String, default: '20 minutes' },
+    firstSubject: { type: String, default: '' },
+  },
   createdAt: {
     type: Date,
     default: Date.now,

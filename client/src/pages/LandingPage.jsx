@@ -1,5 +1,4 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
 import Navbar from '../components/Navbar';
 import HeroSection from '../components/HeroSection';
 import BenefitsRibbon from '../components/BenefitsRibbon';
@@ -12,10 +11,12 @@ import CtaSection from '../components/CtaSection';
 import Footer from '../components/Footer';
 import UploadModal from '../components/UploadModal';
 import StudyViewModal from '../components/StudyViewModal';
+import AuthModal from '../components/AuthModal';
 
 export default function LandingPage({
   serverHealth,
   currentUser,
+  onLoginSuccess,
   onSignOut,
   isUploadOpen,
   setIsUploadOpen,
@@ -25,15 +26,13 @@ export default function LandingPage({
   handleMaterialLoaded,
   handleOpenDemo,
 }) {
-  const navigate = useNavigate();
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [authMessage, setAuthMessage] = useState('');
 
   const openProtectedUploader = () => {
     if (!currentUser) {
-      navigate('/login', {
-        state: {
-          message: 'Please sign in or create an account to use the AI Study Synthesizer.',
-        },
-      });
+      setAuthMessage('Please sign in or create an account to use the AI Study Synthesizer.');
+      setIsAuthOpen(true);
       return;
     }
 
@@ -67,6 +66,10 @@ export default function LandingPage({
       {/* Main Landing Page Structure from Figma */}
       <Navbar
         onOpenUpload={openProtectedUploader}
+        onOpenAuth={() => {
+          setAuthMessage('');
+          setIsAuthOpen(true);
+        }}
         currentUser={currentUser}
         onSignOut={onSignOut}
       />
@@ -95,6 +98,13 @@ export default function LandingPage({
         isOpen={isStudyViewOpen}
         onClose={() => setIsStudyViewOpen(false)}
         material={activeMaterial}
+      />
+
+      <AuthModal
+        isOpen={isAuthOpen}
+        onClose={() => setIsAuthOpen(false)}
+        onAuthSuccess={onLoginSuccess}
+        message={authMessage}
       />
     </div>
   );

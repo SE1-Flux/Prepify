@@ -5,9 +5,9 @@ import { GoogleGenAI } from '@google/genai';
  * using Google's Gemini API via the official @google/genai SDK.
  */
 export async function generateStudyPack(title, textContent) {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
 
-  if (apiKey && apiKey !== 'your_gemini_api_key_here') {
+  if (apiKey) {
     try {
       const ai = new GoogleGenAI({ apiKey });
 
